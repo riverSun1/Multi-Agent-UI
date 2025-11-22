@@ -35,8 +35,10 @@ export default function DocumentListPage() {
             const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/documents/list`, {
                 credentials: "include",
             });
+            // console.log("res ==> ", res);
             const data = await res.json();
             if (!res.ok) throw new Error(data.detail || "문서 목록 불러오기 실패");
+            // console.log("data ==> ", data);
             setDocuments(data);
         } catch (e: any) {
             setError(e.message);
@@ -46,7 +48,8 @@ export default function DocumentListPage() {
     };
 
     const handleAnalyze = async (doc: DocumentMeta) => {
-        const s3Url = `https://s3-eddi-lsh-bucket.s3.ap-northeast-2.amazonaws.com/${doc.s3_key}`;
+        const s3Url = `https://${process.env.AWS_S3_BUCKET}.s3.ap-northeast-2.amazonaws.com/${doc.s3_key}`;
+        // const s3Url = `https://anonymous-bucket-1120.s3.ap-northeast-2.amazonaws.com/${doc.s3_key}`;
         setAnalyzingId(doc.id);
         try {
             const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/documents-multi-agents/analyze`, {
@@ -96,7 +99,7 @@ export default function DocumentListPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {documents.map((doc) => {
-                    const s3Url = `https://s3-eddi-lsh-bucket.s3.ap-northeast-2.amazonaws.com/${doc.s3_key}`;
+                    const s3Url = `https://${process.env.AWS_S3_BUCKET}.s3.ap-northeast-2.amazonaws.com/${doc.s3_key}`;
                     const result = analyzeResults[doc.id];
                     const isAnalyzing = analyzingId === doc.id;
 
